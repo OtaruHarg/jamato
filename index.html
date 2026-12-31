@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+        <meta name="viewport">
+        <meta charset="utf-8">
+        <style>
+            html{
+                margin:0;
+                padding: 0;
+                width: 100dvw;
+                height: 100dvh;
+                overflow: hidden;
+                background-color: #004d00;
+                color: #FFFFFF;
+            }
+            .fromeria{
+                width: 100dvw;
+                height: 50dvh;
+            }
+            .toeria{
+                margin-left: 10dvw;
+                margin-top: 5dvh;
+                margin-bottom: 5dvh;
+                margin-right: 10dvw;
+                width: 80dvw;
+                height: 36dvh;
+                border-color: #9fb33d;
+                border-width: 2dvh;
+                border-style: solid;
+                font-size: large;
+                text-align: center;
+            }
+            #inputeria{
+                margin-left: 10dvw;
+                margin-top: 5dvh;
+                margin-bottom: 5dvh;
+                margin-right: 10dvw;
+                width: 80dvw;
+                height: 36dvh;
+                text-align: center;
+                border-color: #9fb33d;
+                border-width: 2dvh;
+                border-style: solid;
+                font-size: large;
+                background-color: #004d00;
+                color: #FFFFFF;
+            }
+            #outputeria{
+                margin-left: 10dvw;
+                margin-top: 7dvh;
+                margin-bottom: 7dvh;
+                margin-right: 10dvw;
+                width: 80dvw;
+                height: 36dvh;
+            }
+            .buttoneria{
+                position: absolute;
+                top: 45dvh;
+                bottom: 45dvh;
+                left: 40dvw;
+                right: 40dvw;
+                width: 20dvw;
+                height: 10dvh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="fromeria">
+            <input id="inputeria">
+        </div>
+        <div class="buttoneria">
+            <button type="submit" id="changebutton" onclick="japans()">ひらがな変換</button>
+            <button type="submit" id="changebutton" onclick="change()">変身／ジュラピラ</button>
+        </div>
+        <div class="toeria">
+            <span id="outputeria"></span>
+        </div>
+        <script>
+            var karis;
+            var j_karis;
+            var fines;
+            var counts_a;
+            var counts_b;
+            var kjapan = [
+                "ア","イ","ウ","エ","オ",
+                "ァ","ィ","ゥ","ェ","ォ",
+                "カ","キ","ク","ケ","コ",
+                "サ","シ","ス","セ","ソ",
+                "タ","チ","ツ","テ","ト",
+                "ナ","ニ","ヌ","ネ","ノ",
+                "ハ","ヒ","フ","ヘ","ホ",
+                "マ","ミ","ム","メ","モ",
+                "ヤ","ユ","ヨ",
+                "ラ","リ","ル","レ","ロ",
+                "ワ","ヲ","ン",
+                "ッ","ャ","ュ","ョ",
+                "ガ","ギ","グ","ゲ","ゴ",
+                "ザ","ジ","ズ","ゼ","ゾ",
+                "ダ","ヂ","ヅ","デ","ド",
+                "バ","ビ","ブ","ベ","ボ",
+                "パ","ピ","プ","ペ","ポ"
+            ];
+            var j_japan = [
+            ]
+            var japan = [
+                "あ","い","う","え","お",
+                "ぁ","ぃ","ぅ","ぇ","ぉ",
+                "か","き","く","け","こ",
+                "さ","し","す","せ","そ",
+                "た","ち","つ","て","と",
+                "な","に","ぬ","ね","の",
+                "は","ひ","ふ","へ","ほ",
+                "ま","み","む","め","も",
+                "や","ゆ","よ",
+                "ら","り","る","れ","ろ",
+                "わ","を","ん",
+                "っ","ゃ","ゅ","ょ",
+                "が","ぎ","ぐ","げ","ご",
+                "ざ","じ","ず","ぜ","ぞ",
+                "だ","ぢ","づ","で","ど",
+                "ば","び","ぶ","べ","ぼ",
+                "ぱ","ぴ","ぷ","ぺ","ぽ",
+                "ー","・"
+            ];
+            var jamat = [
+                "コ","キョ","ツ","カカ","ク",
+                "コ","キョ","ツ","カカ","ク",
+                "ビ","ケ","デ","ダ","テ",
+                "ポ","ピ","ア","ル","ベ",
+                "ト","エ","ス","ジ","オ",
+                "ラサ","ツーム","ム","アーブ","ルク",
+                "イズ","セ","シ","ジュ","セン",
+                "ロ","レレ","ボ","リ","モ",
+                "ゼラ","ダン","ファ",
+                "オズ","エイン","ガ","テウ","ン",
+                "バ","グ","ラ",
+                "ス","ゼラ","ダン","ファ",
+                "ビビ","ケケ","デデ","タダ","テテ",
+                "※","ピピ","ヴ","ルル","ヅ",
+                "チャ","ピピ","ヴ","バイ","ヴォ",
+                "ポス","モス","ワス","テス","ロス",
+                "ポズ","モズ","ワズ","テズ","ロズ",
+                "ー","・"
+            ];
+            function japans(){
+                j_karis = document.getElementById("inputeria").value;
+                var result = kanaToHira(j_karis);
+                document.getElementById("inputeria").value = result;
+            }
+            function kanaToHira(str) {
+                return str.replace(/[\u30a1-\u30f6]/g, function(match) {
+                    var chr = match.charCodeAt(0) - 0x60;
+                    return String.fromCharCode(chr);
+                });
+            }
+            function change(){
+                fines = "";
+                console.log("start");
+                karis = document.getElementById("inputeria").value;
+                console.log(karis);
+                counts_a = 0;
+                const isZenkakuKatakana = (str) => /^[ァ-ヶー　]+$/.test(str);
+                if(isZenkakuKatakana(karis)){
+                    while(counts_a < (karis.length)){
+                        switch (karis[counts_a]){
+                            case "ア":
+                                if(karis[counts_a + 1] == "ー" & karis[counts_a + 2] == "ブ"){
+                                    fines = fines + "ね";
+                                    counts_a = counts_a + 2;
+                                    break;
+                                }else{
+                                    fines = fines + "す";
+                                    break;
+                                }
+                            case "イ":
+                                fines = fines + "は";
+                                counts_a = counts_a + 1;
+                                break;
+                            case "ヴ":
+                                if(karis[counts_a + 1] == "ォ"){
+                                    fines = fines + "ど";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "ず";
+                                    break;
+                                }
+                            case "エ":
+                                if(karis[counts_a + 1] == "イ" & karis[counts_a + 2] == "ン"){
+                                    fines = fines + "り";
+                                    counts_a = counts_a + 2;
+                                    break;
+                                }else{
+                                    fines = fines + "ち";
+                                    break;
+                                }
+                            case "オ":
+                                if(karis[counts_a + 1] == "ズ"){
+                                    fines = fines + "ら";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "と";
+                                    break;
+                                }
+                            case "カ":
+                                fines = fines + "え";
+                                counts_a = counts_a + 1;
+                                break;
+                            case "キ":
+                                fines = fines + "い";
+                                counts_a = counts_a + 1;
+                                break;
+                            case "ク":
+                                fines = fines + "お";
+                                break;
+                            case "ケ":
+                                if(karis[counts_a + 1] == "ケ"){
+                                    fines = fines + "き";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "ぎ";
+                                    break;
+                                }
+                            case "コ":
+                                fines = fines + "あ";
+                                break;
+                            case "シ":
+                                fines = fines + "ふ";
+                                break;
+                            case "ス":
+                                fines = fines + "つ";
+                                break;
+                            case "セ":
+                                if(karis[counts_a + 1] == "ン"){
+                                    fines = fines + "ほ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "ひ";
+                                    break;
+                                }
+                            case "タ":
+                                fines = fines + "げ";
+                                counts_a = counts_a + 1;
+                                break;
+                            case "チ":
+                                fines = fines + "だ";
+                                counts_a = counts_a + 1;
+                                break;
+                            case "ツ":
+                                if(karis[counts_a + 1] == "ー" & karis[counts_a + 2] == "ム"){
+                                    fines = fines + "に";
+                                    counts_a = counts_a + 2;
+                                    break;
+                                }else{
+                                    fines = fines + "う";
+                                    break;
+                                }
+                            case "テ":
+                                if(karis[counts_a + 1] == "ウ"){
+                                    fines = fines + "れ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else if(karis[counts_a + 1] == "ス"){
+                                    fines = fines + "べ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else if(karis[counts_a + 1] == "ズ"){
+                                    fines = fines + "ペ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else if(karis[counts_a + 1] == "テ"){
+                                    fines = fines + "ご";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "こ";
+                                    break;
+                                }
+                            case "ト":
+                                fines = fines + "た";
+                                break;
+                            case "フ":
+                                fines = fines + "よ";
+                                counts_a = counts_a + 1;
+                                break;
+                            case "ム":
+                                fines = fines + "ぬ";
+                                break;
+                            case "モ":
+                                if(karis[counts_a + 1] == "ス"){
+                                    fines = fines + "び";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else if(karis[counts_a + 1] == "ズ"){
+                                    fines = fines + "ぴ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "も";
+                                    break;
+                                }
+                            case "ラ":
+                                if(karis[counts_a + 1] == "サ"){
+                                    fines = fines + "な";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "ん";
+                                    break;
+                                }
+                            case "リ":
+                                fines = fines + "め";
+                                break;
+                            case "ル":
+                                if(karis[counts_a + 1] == "ク"){
+                                    fines = fines + "の";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else if(karis[counts_a + 1] == "ル"){
+                                    fines = fines + "ぜ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "せ";
+                                    break;
+                                }
+                            case "レ":
+                                fines = fines + "み";
+                                counts_a = counts_a + 1;
+                                break;
+                            case "ロ":
+                                if(karis[counts_a + 1] == "ス"){
+                                    fines = fines + "ぼ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else if(karis[counts_a + 1] == "ズ"){
+                                    fines = fines + "ぽ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "ま";
+                                    break;
+                                }
+                            case "ワ":
+                                if(karis[counts_a + 1] == "ス"){
+                                    fines = fines + "ぶ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "ぷ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }
+                            case "ン":
+                                fines = fines + "ろ";
+                                break;
+                            case "ガ":
+                                fines = fines + "る";
+                                break;
+                            case "グ":
+                                fines = fines + "を";
+                                break;
+                            case "ジ":
+                                if(karis[counts_a + 1] == "ュ"){
+                                    fines = fines + "へ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "て";
+                                    break;
+                                }
+                            case "ゼ":
+                                fines = fines + "や";
+                                counts_a = counts_a + 1;
+                                break;
+                            case "ダ":
+                                if(karis[counts_a + 1] == "ン"){
+                                    fines = fines + "ゆ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "け";
+                                    break;
+                                }
+                            case "ヅ":
+                                fines = fines + "を";
+                                break;
+                            case "デ":
+                                if(karis[counts_a + 1] == "デ"){
+                                    fines = fines + "ぐ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "く";
+                                    break;
+                                }
+                            case "バ":
+                                if(karis[counts_a + 1] == "イ"){
+                                    fines = fines + "で";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "わ";
+                                    break;
+                                }
+                            case "ビ":
+                                if(karis[counts_a + 1] == "ビ"){
+                                    fines = fines + "が";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "か";
+                                    break;
+                                }
+                            case "ベ":
+                                fines = fines + "そ";
+                                break;
+                            case "ボ":
+                                fines = fines + "む";
+                                break;
+                            case "ピ":
+                                if(karis[counts_a + 1] == "ピ"){
+                                    fines = fines + "じ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "し";
+                                    break;
+                                }
+                            case "ポ":
+                                if(karis[counts_a + 1] == "ス"){
+                                    fines = fines + "ば";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else if(karis[counts_a + 1] == "ズ"){
+                                    fines = fines + "ぱ";
+                                    counts_a = counts_a + 1;
+                                    break;
+                                }else{
+                                    fines = fines + "さ";
+                                    break;
+                                }
+                        }
+                        counts_a = counts_a + 1;
+                    }
+                }else{
+                    while(counts_a < (karis.length)){
+                        counts_b = 0;
+                        while(counts_b < 82){
+                            if(karis[counts_a] == japan[counts_b]){
+                                fines = fines + jamat[counts_b];
+                            }
+                            counts_b = counts_b + 1;
+                        }
+                        counts_a = counts_a + 1;
+                    }
+                }
+                document.getElementById("outputeria").textContent = fines;
+            }
+            </script>
+            </body>
+            </html>
